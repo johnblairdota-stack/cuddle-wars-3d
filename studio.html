@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Snuggle Studio — Your Virtual Yoga &amp; Massage Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Nunito:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #3c3128;
+        --cream: #f6efe3;
+        --card: rgba(250, 244, 232, 0.94);
+        --sage: #7d9877;
+        --sage-dark: #5e7a58;
+        --terra: #c96f4a;
+        --terra-dark: #a85535;
+        --wood: #b98d5f;
+        --line: rgba(93, 76, 60, 0.22);
+        --font-display: 'Fraunces', Georgia, serif;
+        --font-body: 'Nunito', 'Segoe UI', sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #2c2620; }
+      body { font-family: var(--font-body); color: var(--ink); }
+      canvas { display: block; }
+
+      /* ---------- boot overlay: the shopfront door ---------- */
+      #boot {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background:
+          radial-gradient(ellipse 90% 70% at 50% 28%, rgba(240, 205, 160, 0.35), transparent 60%),
+          linear-gradient(180deg, #4a5d44 0%, #35452f 52%, #26301f 100%);
+        z-index: 40;
+        transition: opacity 0.6s ease;
+      }
+      #boot.hide { opacity: 0; pointer-events: none; }
+      .boot-card {
+        width: min(430px, 92vw);
+        text-align: center;
+        padding: 38px 34px 32px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        box-shadow: 0 24px 60px rgba(15, 20, 10, 0.45);
+      }
+      .boot-eyebrow {
+        margin: 0 0 6px;
+        font-size: 11px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: var(--terra);
+        font-weight: 800;
+      }
+      .boot-title {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 42px;
+        line-height: 1.02;
+        color: var(--ink);
+      }
+      .boot-sub { margin: 10px 0 22px; font-size: 14.5px; opacity: 0.75; }
+      .boot-field { margin: 0 0 14px; text-align: left; }
+      .boot-field label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        opacity: 0.6;
+        margin-bottom: 5px;
+      }
+      .boot-field input {
+        width: 100%;
+        padding: 11px 13px;
+        font: 700 16px var(--font-body);
+        color: var(--ink);
+        background: #fffdf7;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        outline: none;
+      }
+      .boot-field input:focus { border-color: var(--sage-dark); }
+      .style-row { display: flex; gap: 10px; margin-bottom: 20px; }
+      .style-row button {
+        flex: 1;
+        padding: 10px 8px;
+        font: 800 14px var(--font-body);
+        color: var(--ink);
+        background: #fffdf7;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .style-row button.on { border-color: var(--terra); background: #fbe9df; }
+      #boot-go {
+        width: 100%;
+        padding: 14px;
+        font: 800 17px var(--font-body);
+        letter-spacing: 0.04em;
+        color: #fff;
+        background: var(--terra);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: transform 0.12s ease, background 0.2s ease;
+      }
+      #boot-go:hover { background: var(--terra-dark); transform: translateY(-1px); }
+      .boot-note { margin: 14px 0 0; font-size: 12px; opacity: 0.55; }
+
+      /* ---------- studio card (top-left shopfront) ---------- */
+      #shopfront {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        width: 250px;
+        padding: 14px 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 10px 26px rgba(20, 16, 10, 0.25);
+        z-index: 10;
+        display: none;
+      }
+      #shopfront h1 {
+        margin: 0;
+        font-family: var(--font-display);
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      #shop-status {
+        margin: 4px 0 10px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--sage-dark);
+      }
+      #invite-btn {
+        width: 100%;
+        padding: 9px;
+        font: 800 13px var(--font-body);
+        color: #fff;
+        background: var(--sage-dark);
+        border: none;
+        border-radius: 9px;
+        cursor: pointer;
+      }
+      #invite-btn:hover { background: var(--sage); }
+      #shop-guest { margin: 9px 0 0; font-size: 12.5px; font-weight: 700; opacity: 0.75; }
+
+      /* ---------- calm score (top-right) ---------- */
+      #calm {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        padding: 11px 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        z-index: 10;
+        font-size: 14px;
+        font-weight: 800;
+        line-height: 1.75;
+        display: none;
+        white-space: pre;
+      }
+      #calm .hearts { color: var(--terra); letter-spacing: 2px; }
+
+      /* ---------- session HUD (bottom-center) ---------- */
+      #session-hud {
+        position: absolute;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 280px;
+        padding: 13px 20px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        text-align: center;
+        z-index: 10;
+        display: none;
+      }
+      #session-hud b { font-family: var(--font-display); font-size: 18px; }
+      #session-hud .count { font-size: 12px; opacity: 0.55; font-weight: 800; }
+      #session-hud .bar {
+        margin: 9px 0 7px;
+        height: 6px;
+        border-radius: 3px;
+        background: rgba(93, 76, 60, 0.15);
+        overflow: hidden;
+      }
+      #session-hud .bar i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, var(--sage), var(--terra));
+        border-radius: 3px;
+      }
+      #session-hud em { display: block; font-style: normal; font-size: 12.5px; opacity: 0.7; font-weight: 700; }
+
+      /* ---------- banner / toast ---------- */
+      #banner {
+        position: absolute;
+        top: 42%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.85);
+        font-family: var(--font-display);
+        font-size: clamp(30px, 5.4vw, 58px);
+        font-weight: 700;
+        color: #fdf4e4;
+        text-shadow: 0 4px 0 rgba(40, 28, 16, 0.4), 0 12px 34px rgba(0, 0, 0, 0.45);
+        text-align: center;
+        opacity: 0;
+        z-index: 20;
+        pointer-events: none;
+        transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.2, 1.5, 0.4, 1);
+        white-space: pre-line;
+      }
+      #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      #toast {
+        position: absolute;
+        top: 27%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font: 800 21px var(--font-body);
+        color: #fdf0dd;
+        text-shadow: 0 2px 0 rgba(40, 28, 16, 0.45);
+        opacity: 0;
+        z-index: 20;
+        pointer-events: none;
+      }
+      #toast.show { animation: toastPop 1.6s ease forwards; }
+      @keyframes toastPop {
+        0% { opacity: 0; transform: translate(-50%, -46%) scale(0.8); }
+        18% { opacity: 1; transform: translate(-50%, -52%) scale(1.05); }
+        70% { opacity: 1; transform: translate(-50%, -58%) scale(1); }
+        100% { opacity: 0; transform: translate(-50%, -64%) scale(0.98); }
+      }
+
+      /* ---------- interact prompt ---------- */
+      #prompt {
+        position: absolute;
+        bottom: 96px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 7px 14px;
+        font: 800 13px var(--font-body);
+        color: #fdf4e4;
+        background: rgba(48, 38, 28, 0.78);
+        border-radius: 999px;
+        z-index: 10;
+        display: none;
+      }
+
+      /* ---------- controls hint ---------- */
+      #controls {
+        position: absolute;
+        bottom: 14px;
+        left: 16px;
+        font: 700 11.5px var(--font-body);
+        color: rgba(250, 240, 222, 0.72);
+        text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+        z-index: 10;
+        line-height: 1.6;
+        display: none;
+        white-space: pre;
+      }
+
+      /* ---------- rematch button ---------- */
+      #rematch {
+        position: absolute;
+        top: 58%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 13px 26px;
+        font: 800 16px var(--font-body);
+        color: #fff;
+        background: var(--terra);
+        border: none;
+        border-radius: 12px;
+        cursor: pointer;
+        z-index: 21;
+        display: none;
+      }
+      #rematch:hover { background: var(--terra-dark); }
+    </style>
+  </head>
+  <body>
+    <div id="boot">
+      <div class="boot-card">
+        <p class="boot-eyebrow">Now taking bookings</p>
+        <h1 class="boot-title">Snuggle Studio</h1>
+        <p class="boot-sub" id="boot-sub">Open your own little yoga &amp; massage clinic, then send a friend the key.</p>
+        <div class="boot-field">
+          <label for="boot-name">Your name</label>
+          <input id="boot-name" maxlength="16" value="Ginger" />
+        </div>
+        <div class="style-row">
+          <button id="style-man" class="on" type="button">Ginger look</button>
+          <button id="style-woman" type="button">Pink look</button>
+        </div>
+        <button id="boot-go" type="button">Open my studio</button>
+        <p class="boot-note" id="boot-note">Your invite link appears once the door is open.</p>
+      </div>
+    </div>
+
+    <div id="shopfront">
+      <h1 id="shop-name">Studio</h1>
+      <p id="shop-status">Opening up…</p>
+      <button id="invite-btn" type="button">Copy invite link</button>
+      <p id="shop-guest">Waiting for a guest…</p>
+    </div>
+
+    <div id="calm"></div>
+    <div id="session-hud"></div>
+    <div id="prompt"></div>
+    <div id="banner"></div>
+    <div id="toast"></div>
+    <button id="rematch" type="button">Book another session</button>
+    <div id="controls"></div>
+
+    <script type="module" src="/src/studio/studioMain.js"></script>
+  </body>
+</html>
